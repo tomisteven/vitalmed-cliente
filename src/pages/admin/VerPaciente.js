@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   FaPhone,
   FaEnvelope,
@@ -59,6 +60,13 @@ const ESTADO_TURNO_LABEL = {
   cancelado: "Cancelado",
 };
 
+const esImagenArchivo = (archivo) => {
+  const url = String(archivo?.urlArchivo || "").toLowerCase();
+  return [".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp"].some((extension) =>
+    url.includes(extension)
+  );
+};
+
 export default function VerPaciente() {
   const [toast, setToast] = useState(null);
   const [modalAsignarDoctorOpen, setModalAsignarDoctorOpen] = useState(false);
@@ -67,6 +75,7 @@ export default function VerPaciente() {
   const [nuevaNota, setNuevaNota] = useState({ nota: "", author: "" });
   const [doctoresList, setDoctoresList] = useState([]);
   const [carouselOpen, setCarouselOpen] = useState(false);
+  const [carouselImages, setCarouselImages] = useState([]);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [editNotaModal, setEditNotaModal] = useState(null); // { _id, nota }
 
@@ -190,28 +199,6 @@ export default function VerPaciente() {
     await eliminarCarpeta(doc.nombreArchivo);
   };
 
-  // Collect all images from all folders (excluding PDFs and videos)
-  const allImages = useMemo(() => {
-    if (!state.documentos || state.documentos.length === 0) return [];
-
-    const images = [];
-    state.documentos.forEach((doc) => {
-      doc.archivos.forEach((archivo) => {
-        const url = archivo.urlArchivo.toLowerCase();
-        const isImage = url.includes('.jpg') || url.includes('.jpeg') || url.includes('.png') || url.includes('.gif') || url.includes('.webp') || url.includes('.bmp');
-        const isPdfOrVideo = url.includes('.pdf') || url.includes('.mp4') || url.includes('.mov') || url.includes('.avi') || url.includes('.xlsx') || url.includes('.dmc');
-
-        if (isImage && !isPdfOrVideo) {
-          images.push({
-            ...archivo,
-            folderName: doc.nombreArchivo
-          });
-        }
-      });
-    });
-    return images;
-  }, [state.documentos]);
-
   const pdfsPaciente = useMemo(() => {
     const desdeCarpetas = [];
     (state.documentos || []).forEach((carpeta) => {
@@ -271,9 +258,23 @@ export default function VerPaciente() {
     });
   }, [state.turnosAsignados]);
 
-  const openCarousel = (startIndex = 0) => {
+  const openCarousel = (images = [], startIndex = 0) => {
+    setCarouselImages(images);
     setCarouselIndex(startIndex);
     setCarouselOpen(true);
+  };
+
+  const abrirCarruselCarpeta = (doc) => {
+    const imagenes = (doc.archivos || [])
+      .filter(esImagenArchivo)
+      .map((archivo) => ({
+        ...archivo,
+        folderName: doc.nombreArchivo || "Sin nombre",
+      }));
+
+    if (imagenes.length > 0) {
+      openCarousel(imagenes);
+    }
   };
 
   const calcularEdad = (fechaNacimiento) => {
@@ -592,14 +593,6 @@ export default function VerPaciente() {
                 <FaFolder /> Documentos del Paciente
               </h2>
               <div className="section-header-actions">
-                {allImages.length > 0 && (
-                  <button
-                    className="btn-carousel-view"
-                    onClick={() => openCarousel(0)}
-                  >
-                    <FaImages /> Ver estilo carrusel ({allImages.length})
-                  </button>
-                )}
                 {userLogueado.rol?.toLowerCase() !== "paciente" && (
                   <>
                     <button
@@ -638,6 +631,7 @@ export default function VerPaciente() {
                     userLogueado={userLogueado}
                     onRenombrarCarpeta={handleRenombrarCarpeta}
                     onEliminarCarpeta={handleEliminarCarpeta}
+                    onOpenCarousel={abrirCarruselCarpeta}
                   />
                 ))}
               </div>
@@ -808,12 +802,15 @@ export default function VerPaciente() {
       )}
 
       {/* Image Carousel Modal */}
-      {carouselOpen && allImages.length > 0 && (
+      {carouselOpen && carouselImages.length > 0 && (
         <ImageCarouselModal
-          images={allImages}
+          images={carouselImages}
           currentIndex={carouselIndex}
           setCurrentIndex={setCarouselIndex}
-          onClose={() => setCarouselOpen(false)}
+          onClose={() => {
+            setCarouselOpen(false);
+            setCarouselImages([]);
+          }}
         />
       )}
     </div>
@@ -830,8 +827,10 @@ const FolderCard = ({
   userLogueado,
   onRenombrarCarpeta,
   onEliminarCarpeta,
+  onOpenCarousel,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const imagenesCarpeta = (doc.archivos || []).filter(esImagenArchivo);
 
   const getFileIcon = (url) => {
     const lowerUrl = url.toLowerCase();
@@ -866,42 +865,59 @@ const FolderCard = ({
           <span>{doc.nombreArchivo || "Sin nombre"}</span>
           <span className="file-count">{doc.archivos.length} archivo(s)</span>
         </div>
-        {userLogueado.rol?.toLowerCase() !== "paciente" && (
-          <div className="folder-actions">
+        <div className="folder-actions">
+          {imagenesCarpeta.length > 0 && (
             <button
-              className="btn-folder-action btn-rename-folder"
-              title="Renombrar carpeta"
+              type="button"
+              className="btn-folder-carousel"
+              title="Ver las imágenes de esta carpeta en carrusel"
               disabled={loading}
               onClick={(e) => {
                 e.stopPropagation();
-                onRenombrarCarpeta(doc);
+                onOpenCarousel?.(doc);
               }}
             >
-              <FaPencilAlt />
+              <FaImages /> <span>Carrusel</span>
             </button>
-            <button
-              className="btn-folder-action btn-delete-folder"
-              title="Eliminar carpeta"
-              disabled={loading}
-              onClick={(e) => {
-                e.stopPropagation();
-                onEliminarCarpeta(doc);
-              }}
-            >
-              <MdDeleteForever />
-            </button>
-            <button
-              className="btn-add-to-folder"
-              onClick={(e) => {
-                e.stopPropagation();
-                setNombreArchivo(doc.nombreArchivo);
-                dispatch({ type: "TOGGLE_MODAL" });
-              }}
-            >
-              <FaPlus /> Agregar
-            </button>
-          </div>
-        )}
+          )}
+
+          {userLogueado.rol?.toLowerCase() !== "paciente" && (
+            <>
+              <button
+                className="btn-folder-action btn-rename-folder"
+                title="Renombrar carpeta"
+                disabled={loading}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRenombrarCarpeta(doc);
+                }}
+              >
+                <FaPencilAlt />
+              </button>
+              <button
+                className="btn-folder-action btn-delete-folder"
+                title="Eliminar carpeta"
+                disabled={loading}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEliminarCarpeta(doc);
+                }}
+              >
+                <MdDeleteForever />
+              </button>
+              <button
+                className="btn-add-to-folder"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setNombreArchivo(doc.nombreArchivo);
+                  dispatch({ type: "TOGGLE_MODAL" });
+                }}
+              >
+                <FaPlus /> Agregar
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {isOpen && (
@@ -1036,10 +1052,11 @@ const ImageCarouselModal = ({ images, currentIndex, setCurrentIndex, onClose }) 
     window.open(currentImage.urlArchivo, '_blank');
   };
 
-  return (
-    <div className="carousel-modal-overlay" onClick={onClose}>
-      <div
-        className="carousel-modal-content"
+  return createPortal(
+    <div className="ver-paciente-page carousel-portal">
+      <div className="carousel-modal-overlay" onClick={onClose}>
+        <div
+          className="carousel-modal-content"
         onClick={(e) => e.stopPropagation()}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
@@ -1110,5 +1127,7 @@ const ImageCarouselModal = ({ images, currentIndex, setCurrentIndex, onClose }) 
         </div>
       </div>
     </div>
+    </div>,
+    document.body
   );
 };

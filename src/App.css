@@ -7,3 +7,31 @@ select,
 textarea {
   font-family: Cambria, Georgia, "Times New Roman", serif;
 }
+
+/* Confirmaciones, comprobantes y diálogos con la misma tipografía */
+.confirmation-section,
+.confirmation-card,
+.confirmation-details,
+.confirmation-note,
+.confirmation-actions,
+.confirmation-view,
+.confirmation-success-msg,
+.confirmation-details-box,
+.confirmation-note-box,
+.confirmation-actions-modal,
+.comprobante-modal,
+.tdm-modal,
+.modal-content,
+.swal2-popup,
+.swal2-title,
+.swal2-html-container,
+.swal2-content,
+.swal2-actions,
+.swal2-actions button,
+.swal2-styled,
+.swal2-input,
+.swal2-textarea,
+.swal2-select,
+.swal2-validation-message {
+  font-family: Cambria, Georgia, "Times New Roman", serif;
+}

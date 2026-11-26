@@ -2007,3 +2007,60 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Portal del carrusel: lo saca del stacking context de la página para que
+   las flechas queden por encima del menú lateral. */
+.ver-paciente-page.carousel-portal {
+  position: static;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  animation: none;
+  color: inherit;
+}
+
+.ver-paciente-page.carousel-portal::before,
+.ver-paciente-page.carousel-portal::after {
+  display: none;
+}
+
+/* Botón de carrusel por carpeta */
+.ver-paciente-page .btn-folder-carousel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #e6c9df;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #8a3f78;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ver-paciente-page .btn-folder-carousel:hover:not(:disabled) {
+  border-color: #d5a8ca;
+  background: #f8eef6;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(101, 48, 87, 0.12);
+}
+
+.ver-paciente-page .btn-folder-carousel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .ver-paciente-page .btn-folder-carousel span {
+    display: none;
+  }
+}
