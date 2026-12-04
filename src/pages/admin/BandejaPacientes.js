@@ -198,7 +198,19 @@ function TablaBandeja({
                 </td>
                 <td>
                   <div className="paciente-nombre">
-                    {nombrePaciente(turno)}
+                    {turno.paciente?._id ? (
+                      <a
+                        className="paciente-link"
+                        href={`/paciente/${turno.paciente._id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Abrir ficha completa en una pestaña nueva"
+                      >
+                        {nombrePaciente(turno)}
+                      </a>
+                    ) : (
+                      nombrePaciente(turno)
+                    )}
                     {turno.esVisitaEspontanea && (
                       <span className="badge-sin-turno">Sin turno</span>
                     )}

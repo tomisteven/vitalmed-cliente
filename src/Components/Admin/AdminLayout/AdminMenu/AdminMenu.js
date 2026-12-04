@@ -53,6 +53,9 @@ export default function AdminMenu() {
   const isActive = (path) => {
     if (path === "/") return location === "/";
     if (path === "/admin/estudios") return location === "/admin/estudios";
+    if (path === "/admin/pacientes" && location.startsWith("/paciente/")) {
+      return true;
+    }
     return location === path || location.startsWith(`${path}/`);
   };
 

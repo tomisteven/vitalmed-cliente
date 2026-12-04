@@ -45,7 +45,10 @@ const rutasDirectas = [
   "/cursos",
   "/reservar-sin-registro",
 ];
-const esRutaDirecta = path.startsWith("/admin") || rutasDirectas.includes(path);
+const esRutaDirecta =
+  path.startsWith("/admin") ||
+  path.startsWith("/paciente") ||
+  rutasDirectas.includes(path);
 
 if (esRutaDirecta && !window.location.hash) {
   window.location.replace(`/#${path}${window.location.search}`);

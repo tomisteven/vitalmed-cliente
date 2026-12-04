@@ -99,6 +99,21 @@ export function AdminRoutes({ notificacion }) {
         }
       />
       <Route
+        path="/paciente/:id"
+        element={
+          <ProtectedRoute
+            user={user}
+            allowedRoles={["secretaria", "doctor", "paciente"]}
+          >
+            {loadLayout(AdminLayout, VerPaciente, {
+              loading,
+              setLoading,
+              notificacion,
+            })}
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/admin/secretarias"
         element={
           <ProtectedRoute user={user} allowedRoles={["secretaria"]}>
