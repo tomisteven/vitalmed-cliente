@@ -30,6 +30,7 @@ import ServiciosPage from "../pages/ServiciosPage.js";
 import Logs from "../pages/admin/Logs.js";
 import HistorialTurnos from "../pages/admin/HistorialTurnos.js";
 import Configuracion from "../pages/admin/Configuracion.js";
+import ResolverPacienteInvitado from "../pages/admin/ResolverPacienteInvitado.js";
 
 export function AdminRoutes({ notificacion }) {
   const user = JSON.parse(localStorage.getItem("userLog"));
@@ -95,6 +96,17 @@ export function AdminRoutes({ notificacion }) {
               setLoading,
               notificacion,
             })}
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/paciente/turno/:turnoId"
+        element={
+          <ProtectedRoute
+            user={user}
+            allowedRoles={["secretaria", "doctor"]}
+          >
+            {loadLayout(AdminLayout, ResolverPacienteInvitado, {})}
           </ProtectedRoute>
         }
       />

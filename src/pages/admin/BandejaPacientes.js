@@ -177,6 +177,16 @@ function TablaBandeja({
               tipoPacienteConfig[turno.tipoPaciente] ||
               tipoPacienteConfig.invitado;
             const actualizando = actualizandoId === turno._id;
+            const pacienteId = turno.paciente?._id;
+            const datosInvitado = turno.pacienteNoRegistrado || {};
+            const esInvitado = Boolean(
+              datosInvitado.nombre || datosInvitado.dni
+            );
+            const fichaHref = pacienteId
+              ? `#/paciente/${pacienteId}`
+              : esInvitado
+              ? `#/paciente/turno/${turno._id}`
+              : null;
 
             return (
               <tr
@@ -206,13 +216,17 @@ function TablaBandeja({
                 </td>
                 <td>
                   <div className="paciente-nombre">
-                    {turno.paciente?._id ? (
+                    {fichaHref ? (
                       <a
                         className="paciente-link"
-                        href={`#/paciente/${turno.paciente._id}`}
+                        href={fichaHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        title="Abrir ficha completa en una pestaña nueva"
+                        title={
+                          pacienteId
+                            ? "Abrir ficha completa en una pestaña nueva"
+                            : "Abrir ficha del paciente invitado en una pestaña nueva"
+                        }
                       >
                         {nombrePaciente(turno)}
                       </a>

@@ -450,6 +450,34 @@ export class TurnosApi {
   }
 
   /**
+   * Vincula un turno de paciente invitado con una ficha de paciente.
+   * Devuelve el ID de la ficha para abrir su historial completo.
+   * @param {string} turnoId - ID del turno/cita
+   */
+  async vincularPacienteInvitado(turnoId) {
+    try {
+      const response = await fetch(
+        this.url + `turnos/${turnoId}/vincular-paciente`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "vitalmed0258525",
+          },
+        }
+      );
+
+      return await leerJson(
+        response,
+        "No se pudo abrir la ficha del paciente invitado."
+      );
+    } catch (error) {
+      console.error("Error en vincularPacienteInvitado:", error);
+      throw error;
+    }
+  }
+
+  /**
    * Actualizar el estado de atención de una cita
    * @param {string} turnoId - ID del turno/cita
    * @param {string} estadoAtencion - agendado | en_consulta | pendiente_informe | informe_completado | no_asistio
