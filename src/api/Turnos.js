@@ -452,7 +452,7 @@ export class TurnosApi {
   /**
    * Actualizar el estado de atención de una cita
    * @param {string} turnoId - ID del turno/cita
-   * @param {string} estadoAtencion - agendado | en_consulta | pendiente_informe | informe_completado
+   * @param {string} estadoAtencion - agendado | en_consulta | pendiente_informe | informe_completado | no_asistio
    */
   async actualizarEstadoAtencion(turnoId, estadoAtencion) {
     try {

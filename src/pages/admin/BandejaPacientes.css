@@ -119,6 +119,14 @@
   color: #15803d;
 }
 
+.resumen-card.no-asistio {
+  background: #fff5f5;
+}
+
+.resumen-card.no-asistio .resumen-numero {
+  color: #b91c1c;
+}
+
 .resumen-numero {
   font-size: 1.6rem;
   font-weight: 800;
@@ -315,6 +323,14 @@
   background: #fff2d6;
 }
 
+.bandeja-row.estado-no-asistio {
+  background: #fdf2f2;
+}
+
+.bandeja-row.estado-no-asistio:hover {
+  background: #fbe7e7;
+}
+
 .hora-cell {
   min-width: 120px;
 }
@@ -427,6 +443,12 @@
   color: #15803d;
 }
 
+.estado-no-asistio {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
 .pulso {
   animation: pulsoAlerta 1.6s ease-in-out infinite;
 }
@@ -469,6 +491,16 @@
   align-items: center;
   gap: 0.35rem;
   color: #15803d;
+  font-weight: 700;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.no-asistio-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #b91c1c;
   font-weight: 700;
   font-size: 0.82rem;
   white-space: nowrap;
@@ -680,7 +712,7 @@
   }
 }
 
-/* Botón para registrar una visita sin turno */
+/* Botï¿½n para registrar una visita sin turno */
 .bandeja-header-actions {
   display: flex;
   align-items: center;

@@ -494,6 +494,16 @@
   animation: npFloat 7s ease-in-out infinite;
 }
 
+/* Foto real de la doctora en la portada */
+.np-hero-doc--photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  filter: none;
+  animation: none;
+}
+
 .np-hero-name-tag {
   position: absolute;
   z-index: 2;
@@ -567,13 +577,13 @@
 }
 
 .np-float-a {
-  top: 6%;
-  left: -12%;
+  top: -4%;
+  left: -14%;
 }
 
 .np-float-b {
-  right: -12%;
-  bottom: 10%;
+  right: -14%;
+  bottom: 26%;
   animation-delay: -2.4s;
 }
 
@@ -1588,13 +1598,13 @@
   }
 
   .np-float-a {
-    top: 4%;
+    top: -30px;
     left: 0;
   }
 
   .np-float-b {
     right: 0;
-    bottom: 7%;
+    bottom: 22%;
   }
 
   .np-steps {

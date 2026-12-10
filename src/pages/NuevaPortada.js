@@ -33,7 +33,7 @@ import {
 import SEO from "../Components/SEO";
 import GaleriaServicios from "../Components/Galeria/GaleriaServicios";
 import logo from "../assets/vitalmed/LogoJGIcon.png";
-import doctora from "../assets/vitalmed/jer.png";
+import doctora from "../assets/vitalmed/imagen_principal.jpeg";
 import doctoraGrande from "../assets/vitalmed/Dra.Imag.png";
 import "./NuevaPortada.css";
 
@@ -390,7 +390,7 @@ export default function NuevaPortada({ preview = true }) {
                   <img
                     src={doctora}
                     alt="Dra. Jeremmy Gutierrez, especialista en ultrasonografía diagnóstica"
-                    className="np-hero-doc"
+                    className="np-hero-doc np-hero-doc--photo"
                   />
                   <div className="np-hero-name-tag">
                     <strong>Dra. Jeremmy Gutierrez</strong>

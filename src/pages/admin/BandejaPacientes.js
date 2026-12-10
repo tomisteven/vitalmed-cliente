@@ -12,6 +12,7 @@ import {
   FaSearch,
   FaUserClock,
   FaUserPlus,
+  FaUserTimes,
 } from "react-icons/fa";
 import ModalEnviarInforme from "../../Components/Admin/ModalEnviarInforme";
 import ModalVisitaSinTurno from "../../Components/Admin/ModalVisitaSinTurno";
@@ -47,6 +48,13 @@ const ESTADO_CONFIG = {
     next: null,
     nextLabel: null,
     icon: <FaCheckCircle />,
+  },
+  no_asistio: {
+    label: "No asistió",
+    className: "estado-no-asistio",
+    next: null,
+    nextLabel: null,
+    icon: <FaUserTimes />,
   },
 };
 
@@ -201,7 +209,7 @@ function TablaBandeja({
                     {turno.paciente?._id ? (
                       <a
                         className="paciente-link"
-                        href={`/paciente/${turno.paciente._id}`}
+                        href={`#/paciente/${turno.paciente._id}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Abrir ficha completa en una pestaña nueva"
@@ -245,7 +253,11 @@ function TablaBandeja({
                 </td>
                 <td>
                   <div className="bandeja-acciones">
-                    {config.next ? (
+                    {estado === "no_asistio" ? (
+                      <span className="no-asistio-texto">
+                        <FaUserTimes /> No asistió
+                      </span>
+                    ) : config.next ? (
                       <button
                         className="btn-avanzar-estado"
                         onClick={() => onAvanzar(turno)}
@@ -258,7 +270,7 @@ function TablaBandeja({
                         <FaCheckCircle /> Completado
                       </span>
                     )}
-                    {turno.paciente && (
+                    {turno.paciente && estado !== "no_asistio" && (
                       <button
                         type="button"
                         className="btn-email-paciente"
@@ -358,6 +370,7 @@ export default function BandejaPacientes() {
         if (estado === "en_consulta") acc.enConsulta += 1;
         if (estado === "pendiente_informe") acc.pendientes += 1;
         if (estado === "informe_completado") acc.completados += 1;
+        if (estado === "no_asistio") acc.noAsistieron += 1;
         return acc;
       },
       {
@@ -367,6 +380,7 @@ export default function BandejaPacientes() {
         enConsulta: 0,
         pendientes: 0,
         completados: 0,
+        noAsistieron: 0,
       }
     );
   }, [todosUnicos]);
@@ -388,6 +402,16 @@ export default function BandejaPacientes() {
     if (nuevoEstado === "informe_completado") {
       const confirmar = window.confirm(
         `¿Marcar el informe de ${nombrePaciente(turno)} como completado?`
+      );
+      if (!confirmar) {
+        if (event) event.target.value = estadoActual;
+        return;
+      }
+    }
+
+    if (nuevoEstado === "no_asistio") {
+      const confirmar = window.confirm(
+        `¿Marcar a ${nombrePaciente(turno)} como "No asistió"?`
       );
       if (!confirmar) {
         if (event) event.target.value = estadoActual;
@@ -419,6 +443,8 @@ export default function BandejaPacientes() {
             { icon: "⚠️" }
           );
         }
+      } else if (nuevoEstado === "no_asistio") {
+        toast.success("Paciente marcado como no asistió");
       } else {
         toast.success("Estado de atención actualizado");
       }
@@ -481,6 +507,11 @@ export default function BandejaPacientes() {
       key: "informe_completado",
       label: "Completados",
       count: resumen.completados,
+    },
+    {
+      key: "no_asistio",
+      label: "No asistió",
+      count: resumen.noAsistieron,
     },
   ];
 
@@ -578,6 +609,16 @@ export default function BandejaPacientes() {
         >
           <span className="resumen-numero">{resumen.completados}</span>
           <span className="resumen-label">Completados</span>
+        </button>
+
+        <button
+          className={`resumen-card no-asistio ${
+            filtroEstado === "no_asistio" ? "active" : ""
+          }`}
+          onClick={() => setFiltroEstado("no_asistio")}
+        >
+          <span className="resumen-numero">{resumen.noAsistieron}</span>
+          <span className="resumen-label">No asistieron</span>
         </button>
       </div>
 
