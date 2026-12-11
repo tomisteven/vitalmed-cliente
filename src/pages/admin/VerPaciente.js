@@ -18,6 +18,8 @@ import {
   FaFileExcel,
   FaFileWord,
   FaEye,
+  FaPlay,
+  FaPlayCircle,
   FaImages,
   FaChevronLeft,
   FaChevronRight,
@@ -830,6 +832,7 @@ const FolderCard = ({
   onOpenCarousel,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [videoPreview, setVideoPreview] = useState(null);
   const imagenesCarpeta = (doc.archivos || []).filter(esImagenArchivo);
 
   const getFileIcon = (url) => {
@@ -844,7 +847,21 @@ const FolderCard = ({
 
   const isVideo = (url) => {
     const lowerUrl = url.toLowerCase();
-    return lowerUrl.includes(".mp4") || lowerUrl.includes(".mov") || lowerUrl.includes(".avi") || lowerUrl.includes(".webm") || lowerUrl.includes(".mov");
+    return (
+      lowerUrl.includes(".mp4") ||
+      lowerUrl.includes(".m4v") ||
+      lowerUrl.includes(".mov") ||
+      lowerUrl.includes(".avi") ||
+      lowerUrl.includes(".webm") ||
+      lowerUrl.includes(".mkv")
+    );
+  };
+
+  const abrirVideo = (archivo) => {
+    setVideoPreview({
+      ...archivo,
+      folderName: doc.nombreArchivo || "Sin nombre",
+    });
   };
 
   const isImage = (url) => {
@@ -932,9 +949,26 @@ const FolderCard = ({
                       <span>{archivo.urlArchivo.split('.').pop().toUpperCase()}</span>
                     </div>
                   ) : isVideo(archivo.urlArchivo) ? (
-                    <div className="pdf-placeholder video">
-                      <FaFileVideo />
+                    <div
+                      className="pdf-placeholder video video-preview-trigger"
+                      role="button"
+                      tabIndex={0}
+                      title="Ver vista previa del video"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        abrirVideo(archivo);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          abrirVideo(archivo);
+                        }
+                      }}
+                    >
+                      <FaPlayCircle className="video-preview-play-icon" />
                       <span>VIDEO</span>
+                      <small className="video-preview-hint">Vista previa</small>
                     </div>
                   ) : (
                     <img
@@ -953,11 +987,21 @@ const FolderCard = ({
                   <span className="file-name">{archivo.originalFilename}</span>
                   <div className="file-actions">
                     <button
-                      onClick={() => window.open(archivo.urlArchivo, "_blank")}
+                      onClick={() => {
+                        if (isVideo(archivo.urlArchivo)) {
+                          abrirVideo(archivo);
+                        } else {
+                          window.open(archivo.urlArchivo, "_blank");
+                        }
+                      }}
                       className="btn-eye-file"
-                      title="Ver archivo"
+                      title={
+                        isVideo(archivo.urlArchivo)
+                          ? "Reproducir video"
+                          : "Ver archivo"
+                      }
                     >
-                      <FaEye />
+                      {isVideo(archivo.urlArchivo) ? <FaPlay /> : <FaEye />}
                     </button>
                     <a
                       href={archivo.urlArchivo}
@@ -988,7 +1032,121 @@ const FolderCard = ({
           </div>
         </div>
       )}
+
+      {videoPreview && (
+        <VideoPreviewModal
+          key={videoPreview._id || videoPreview.urlArchivo}
+          video={videoPreview}
+          onClose={() => setVideoPreview(null)}
+        />
+      )}
     </div>
+  );
+};
+
+const VideoPreviewModal = ({ video, onClose }) => {
+  const [error, setError] = useState(false);
+
+  React.useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = overflowAnterior;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+
+  if (!video) return null;
+
+  return createPortal(
+    <div className="ver-paciente-page video-preview-portal">
+      <div className="video-preview-overlay" onClick={onClose}>
+        <div
+          className="video-preview-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Vista previa del video"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="video-preview-header">
+            <div className="video-preview-title">
+              <FaFileVideo />
+              <div>
+                <strong>{video.originalFilename || "Video"}</strong>
+                <span>{video.folderName || "Carpeta del paciente"}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="video-preview-close"
+              onClick={onClose}
+              aria-label="Cerrar vista previa"
+            >
+              <FaTimes />
+            </button>
+          </div>
+
+          <div className="video-preview-body">
+            {error ? (
+              <div className="video-preview-error">
+                <FaFileVideo />
+                <p>
+                  Este formato no se puede reproducir directamente en el
+                  navegador. Podés abrirlo en una pestaña nueva o descargarlo.
+                </p>
+                <div className="video-preview-actions">
+                  <a
+                    href={video.urlArchivo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FaEye /> Abrir original
+                  </a>
+                  <a href={video.urlArchivo} download>
+                    <FaDownload /> Descargar
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <video
+                className="video-preview-player"
+                src={video.urlArchivo}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                onError={() => setError(true)}
+              >
+                Tu navegador no puede reproducir este video.
+              </video>
+            )}
+          </div>
+
+          <div className="video-preview-footer">
+            <span>{video.folderName || "Archivo del paciente"}</span>
+            <div className="video-preview-actions">
+              <a
+                href={video.urlArchivo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaEye /> Abrir original
+              </a>
+              <a href={video.urlArchivo} download>
+                <FaDownload /> Descargar
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 };
 
