@@ -267,6 +267,35 @@ export class PacienteApi {
     }
   }
 
+  async prepararPreviewVideo(pacienteId, documentoId) {
+    try {
+      const response = await fetch(
+        this.url +
+          `paciente/${pacienteId}/documento/${documentoId}/preview-video`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "vitalmed0258525",
+          },
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "No se pudo preparar la vista previa del video."
+        );
+      }
+
+      return result;
+    } catch (error) {
+      console.error("Error en prepararPreviewVideo:", error);
+      throw error;
+    }
+  }
+
   async getPacienteById(id) {
     try {
       const response = await fetch(this.url + `paciente/${id}`, {

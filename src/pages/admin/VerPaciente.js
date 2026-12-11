@@ -41,7 +41,10 @@ import ModalAsignarDoctor from "../../Components/ModalAsignarDoctor";
 import { LoaderIcon } from "react-hot-toast";
 import ModalNota from "../../Components/ModalNota";
 import ModalEnviarInforme from "../../Components/Admin/ModalEnviarInforme";
+import { PacienteApi } from "../../api/Paciente";
 import "./VerPaciente.css";
+
+const pacienteApi = new PacienteApi();
 
 const escapeHtml = (text = "") =>
   String(text).replace(/[&<>"']/g, (char) => {
@@ -68,6 +71,15 @@ const esImagenArchivo = (archivo) => {
     url.includes(extension)
   );
 };
+
+const obtenerExtensionArchivo = (url = "") => {
+  const limpia = String(url).split("?")[0].split("#")[0];
+  const partes = limpia.split(".");
+  return partes.length > 1 ? partes.pop().toLowerCase() : "";
+};
+
+const esVideoNoPrevisualizable = (url) =>
+  ["avi", "mkv", "mov"].includes(obtenerExtensionArchivo(url));
 
 export default function VerPaciente() {
   const [toast, setToast] = useState(null);
@@ -634,6 +646,7 @@ export default function VerPaciente() {
                     onRenombrarCarpeta={handleRenombrarCarpeta}
                     onEliminarCarpeta={handleEliminarCarpeta}
                     onOpenCarousel={abrirCarruselCarpeta}
+                    pacienteId={state.paciente._id}
                   />
                 ))}
               </div>
@@ -830,6 +843,7 @@ const FolderCard = ({
   onRenombrarCarpeta,
   onEliminarCarpeta,
   onOpenCarousel,
+  pacienteId,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [videoPreview, setVideoPreview] = useState(null);
@@ -967,7 +981,12 @@ const FolderCard = ({
                       }}
                     >
                       <FaPlayCircle className="video-preview-play-icon" />
-                      <span>VIDEO</span>
+                      <span>
+                        VIDEO{" "}
+                        {obtenerExtensionArchivo(
+                          archivo.urlArchivo
+                        ).toUpperCase()}
+                      </span>
                       <small className="video-preview-hint">Vista previa</small>
                     </div>
                   ) : (
@@ -1037,6 +1056,7 @@ const FolderCard = ({
         <VideoPreviewModal
           key={videoPreview._id || videoPreview.urlArchivo}
           video={videoPreview}
+          pacienteId={pacienteId}
           onClose={() => setVideoPreview(null)}
         />
       )}
@@ -1044,7 +1064,14 @@ const FolderCard = ({
   );
 };
 
-const VideoPreviewModal = ({ video, onClose }) => {
+const VideoPreviewModal = ({ video, pacienteId, onClose }) => {
+  const formato = obtenerExtensionArchivo(video?.urlArchivo).toUpperCase();
+  const esAvi = formato === "AVI";
+  const requiereConversion = esVideoNoPrevisualizable(video?.urlArchivo);
+  const [previewUrl, setPreviewUrl] = useState(
+    requiereConversion ? null : video?.urlArchivo || null
+  );
+  const [preparando, setPreparando] = useState(requiereConversion);
   const [error, setError] = useState(false);
 
   React.useEffect(() => {
@@ -1061,6 +1088,53 @@ const VideoPreviewModal = ({ video, onClose }) => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
+
+  React.useEffect(() => {
+    let activo = true;
+
+    if (!requiereConversion) {
+      setPreviewUrl(video?.urlArchivo || null);
+      setPreparando(false);
+      setError(false);
+      return () => {
+        activo = false;
+      };
+    }
+
+    if (!pacienteId || !video?._id) {
+      setPreparando(false);
+      setError(true);
+      return () => {
+        activo = false;
+      };
+    }
+
+    setPreparando(true);
+    setError(false);
+
+    pacienteApi
+      .prepararPreviewVideo(pacienteId, video._id)
+      .then((data) => {
+        if (!activo) return;
+        if (data?.url) {
+          setPreviewUrl(data.url);
+        } else {
+          setError(true);
+        }
+      })
+      .catch((err) => {
+        if (!activo) return;
+        console.error("Error al preparar vista previa del video:", err);
+        setError(true);
+      })
+      .finally(() => {
+        if (activo) setPreparando(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [requiereConversion, pacienteId, video?._id, video?.urlArchivo]);
 
   if (!video) return null;
 
@@ -1093,12 +1167,31 @@ const VideoPreviewModal = ({ video, onClose }) => {
           </div>
 
           <div className="video-preview-body">
-            {error ? (
-              <div className="video-preview-error">
-                <FaFileVideo />
+            {preparando ? (
+              <div className="video-preview-loading">
+                <span className="video-preview-spinner" />
+                <strong>Preparando vista previa...</strong>
                 <p>
-                  Este formato no se puede reproducir directamente en el
-                  navegador. Podés abrirlo en una pestaña nueva o descargarlo.
+                  Estamos convirtiendo el video {formato || "seleccionado"} para
+                  que se pueda reproducir en el navegador. Puede tardar unos
+                  segundos.
+                </p>
+              </div>
+            ) : error ? (
+              <div className="video-preview-error">
+                <span className="video-preview-format-badge">
+                  {formato || "VIDEO"}
+                </span>
+                <FaFileVideo />
+                <strong>
+                  {esAvi
+                    ? "No se pudo preparar la vista previa del AVI"
+                    : "Vista previa no disponible"}
+                </strong>
+                <p>
+                  Descargá el video y abrilo con VLC, Windows Media Player u
+                  otro reproductor compatible. También podés intentar abrir el
+                  original.
                 </p>
                 <div className="video-preview-actions">
                   <a
@@ -1109,14 +1202,15 @@ const VideoPreviewModal = ({ video, onClose }) => {
                     <FaEye /> Abrir original
                   </a>
                   <a href={video.urlArchivo} download>
-                    <FaDownload /> Descargar
+                    <FaDownload /> Descargar video
                   </a>
                 </div>
               </div>
             ) : (
               <video
+                key={previewUrl || video.urlArchivo}
                 className="video-preview-player"
-                src={video.urlArchivo}
+                src={previewUrl || video.urlArchivo}
                 controls
                 autoPlay
                 playsInline

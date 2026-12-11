@@ -1770,7 +1770,7 @@
 .ver-paciente-page .video-preview-overlay {
   position: fixed;
   inset: 0;
-  z-index: 2100;
+  z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1875,6 +1875,44 @@
   background: #000000;
 }
 
+.ver-paciente-page .video-preview-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: #ffffff;
+}
+
+.ver-paciente-page .video-preview-loading strong {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.ver-paciente-page .video-preview-loading p {
+  max-width: 430px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.ver-paciente-page .video-preview-spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #e08bc2;
+  border-radius: 50%;
+  animation: vpVideoSpin 0.8s linear infinite;
+}
+
+@keyframes vpVideoSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .ver-paciente-page .video-preview-error {
   display: flex;
   flex-direction: column;
@@ -1888,6 +1926,27 @@
 .ver-paciente-page .video-preview-error > svg {
   color: #e08bc2;
   font-size: 2.5rem;
+}
+
+.ver-paciente-page .video-preview-format-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(224, 139, 194, 0.16);
+  border: 1px solid rgba(224, 139, 194, 0.35);
+  color: #f0a8d2;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.ver-paciente-page .video-preview-error strong {
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
 }
 
 .ver-paciente-page .video-preview-error p {
@@ -2253,7 +2312,8 @@
 
 /* Portal del carrusel: lo saca del stacking context de la p�gina para que
    las flechas queden por encima del men� lateral. */
-.ver-paciente-page.carousel-portal {
+.ver-paciente-page.carousel-portal,
+.ver-paciente-page.video-preview-portal {
   position: static;
   max-width: none;
   min-height: 0;
@@ -2268,7 +2328,9 @@
 }
 
 .ver-paciente-page.carousel-portal::before,
-.ver-paciente-page.carousel-portal::after {
+.ver-paciente-page.carousel-portal::after,
+.ver-paciente-page.video-preview-portal::before,
+.ver-paciente-page.video-preview-portal::after {
   display: none;
 }
 
