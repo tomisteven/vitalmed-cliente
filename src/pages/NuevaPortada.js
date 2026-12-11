@@ -34,14 +34,13 @@ import SEO from "../Components/SEO";
 import GaleriaServicios from "../Components/Galeria/GaleriaServicios";
 import logo from "../assets/vitalmed/LogoJGIcon.png";
 import doctora from "../assets/vitalmed/imagen_principal.jpeg";
-import doctoraGrande from "../assets/vitalmed/Dra.Imag.png";
 import "./NuevaPortada.css";
 
 const WHATSAPP =
   "https://api.whatsapp.com/send?phone=584244664961&text=Hola%2C+soy+la+Asistente+de+la+Dra+Jeremmy+G+en+que+podemos+ayudarte";
 const INSTAGRAM = "https://www.instagram.com/doctoraecos/";
 const THREADS = "https://threads.net/@doctoraecos";
-const MAPS = "https://maps.app.goo.gl/6FtTK7Bwu9TYon369";
+const MAPS = "https://maps.app.goo.gl/WaSnGcrVYh5soBLS7?g_st=iwb";
 
 const servicios = [
   {
@@ -149,7 +148,7 @@ const faqs = [
   },
   {
     q: "¿Dónde está el consultorio?",
-    a: "En el Centro Policlínico Valencia (Clínica La Viña), Torre C, Piso 1, Consultorio 102, Valencia, Carabobo.",
+    a: "En el Centro Policlínico Valencia (La Viña), Torre C, piso 1, consultorio 102, Valencia 2001, Carabobo, Venezuela.",
   },
   {
     q: "¿Qué formas de pago aceptan?",
@@ -169,9 +168,10 @@ const schema = {
   address: {
     "@type": "PostalAddress",
     streetAddress:
-      "Centro Policlínico Valencia (La Viña), Torre C, Piso 1, Consultorio 102",
+      "Centro Policlínico Valencia (La Viña), Torre C, piso 1, consultorio 102",
     addressLocality: "Valencia",
     addressRegion: "Carabobo",
+    postalCode: "2001",
     addressCountry: "VE",
   },
   sameAs: [INSTAGRAM, THREADS, WHATSAPP],
@@ -377,8 +377,8 @@ export default function NuevaPortada({ preview = true }) {
                   <span>diagnóstico por imagen</span>
                 </div>
                 <div>
-                  <strong>La Viña</strong>
-                  <span>Consultorio 102 · Valencia</span>
+                  <strong>Centro Policlínico</strong>
+                  <span>Torre C · Consultorio 102</span>
                 </div>
               </div>
             </div>
@@ -508,19 +508,6 @@ export default function NuevaPortada({ preview = true }) {
 
         <section id="sobre" className="np-section np-about">
           <div className="np-container np-about-inner">
-            <div className="np-about-visual np-reveal">
-              <div className="np-about-image-card">
-                <img
-                  src={doctoraGrande}
-                  alt="Dra. Jeremmy Gutierrez, especialista en ultrasonografía"
-                />
-              </div>
-              <div className="np-about-badge">
-                <strong>+18</strong>
-                <span>años de experiencia</span>
-              </div>
-            </div>
-
             <div className="np-about-copy np-reveal">
               <span className="np-kicker">Sobre la especialista</span>
               <h2>Dra. Jeremmy Gutierrez</h2>
@@ -649,8 +636,8 @@ export default function NuevaPortada({ preview = true }) {
               <span className="np-kicker np-kicker--light">Agendá tu cita</span>
               <h2>Tu salud merece un diagnóstico claro</h2>
               <p>
-                Reservá online o escribinos por WhatsApp. Estamos en Valencia,
-                La Viña, con atención personalizada.
+                Reservá online o escribinos por WhatsApp. Estamos en el Centro
+                Policlínico Valencia (La Viña), Torre C, consultorio 102.
               </p>
             </div>
 
@@ -770,7 +757,7 @@ export default function NuevaPortada({ preview = true }) {
               <FaPhoneAlt /> +58 424-466-4961
             </a>
             <a href={MAPS} target="_blank" rel="noopener noreferrer">
-              <FaMapMarkerAlt /> La Viña, Valencia
+              <FaMapMarkerAlt /> Centro Policlínico Valencia
             </a>
             <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
               <FaInstagram /> @doctoraecos
@@ -780,11 +767,11 @@ export default function NuevaPortada({ preview = true }) {
           <div className="np-footer-col">
             <h4>Ubicación</h4>
             <p className="np-footer-address">
-              Centro Policlínico Valencia (Clínica La Viña).
+              Centro Policlínico Valencia (La Viña).
               <br />
-              Torre C, Piso 1, Consultorio 102.
+              Torre C, piso 1, consultorio 102.
               <br />
-              Valencia, Carabobo.
+              Valencia 2001, Carabobo, Venezuela.
             </p>
             <p className="np-footer-note">
               <FaCheckCircle /> Atención con cita previa.

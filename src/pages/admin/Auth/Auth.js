@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import {
@@ -17,6 +17,7 @@ import {
   FaLock,
   FaShieldAlt,
   FaUser,
+  FaUserMd,
   FaWhatsapp,
 } from "react-icons/fa";
 import "./Auth.css";
@@ -33,6 +34,10 @@ const INSTAGRAM = "https://www.instagram.com/doctoraecos/";
 
 export function Auth() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [tipoAcceso, setTipoAcceso] = useState(
+    searchParams.get("tipo") === "especialista" ? "especialista" : "paciente"
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [toast, setToast] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -41,8 +46,108 @@ export function Auth() {
     () => localStorage.getItem("rememberedUser") || ""
   );
 
+  const esEspecialista = tipoAcceso === "especialista";
+
+  const acceso = esEspecialista
+    ? {
+        pill: "Acceso interno",
+        visualTitle: (
+          <>
+            El consultorio, <em>conectado</em>.
+          </>
+        ),
+        visualText:
+          "Ingresá al panel interno para gestionar la agenda, los pacientes y los informes del consultorio.",
+        eyebrow: "Equipo del consultorio",
+        title: "Acceso del equipo",
+        description:
+          "Para administración, doctores y secretarías. Gestioná la agenda y los informes del consultorio.",
+        submit: "Ingresar al panel",
+        portalBrand: "Panel interno",
+        welcome: (
+          <>
+            Tu agenda y tus pacientes,
+            <br />
+            en un solo lugar.
+          </>
+        ),
+      }
+    : {
+        pill: "Portal del paciente",
+        visualTitle: (
+          <>
+            Tu salud, <em>clara</em> y cerca.
+          </>
+        ),
+        visualText:
+          "Accedé a tus turnos, informes y datos de tu cuenta en un solo lugar.",
+        eyebrow: "Bienvenido de nuevo",
+        title: "Ingresá a tu cuenta",
+        description:
+          "Gestioná tus turnos, informes y datos de forma simple y segura.",
+        submit: "Ingresar a mi portal",
+        portalBrand: "Portal del paciente",
+        welcome: (
+          <>
+            Todo lo que necesitás,
+            <br />
+            en un solo lugar.
+          </>
+        ),
+      };
+
+  const portalItems = esEspecialista
+    ? [
+        {
+          icon: <FaCalendarCheck />,
+          titulo: "Agenda del día",
+          detalle: "Turnos y visitas",
+          badge: "En curso",
+        },
+        {
+          icon: <FaFileMedicalAlt />,
+          titulo: "Pacientes e informes",
+          detalle: "Gestión interna",
+          badge: "Al día",
+        },
+        {
+          icon: <FaShieldAlt />,
+          titulo: "Acceso seguro",
+          detalle: "Solo personal autorizado",
+          badge: "Verificado",
+          ok: true,
+        },
+      ]
+    : [
+        {
+          icon: <FaCalendarCheck />,
+          titulo: "Próximo turno",
+          detalle: "Ecografía abdominal",
+          badge: "Mañana · 09:00",
+        },
+        {
+          icon: <FaFileMedicalAlt />,
+          titulo: "Informes",
+          detalle: "Resultados digitales",
+          badge: "2 disponibles",
+        },
+        {
+          icon: <FaShieldAlt />,
+          titulo: "Datos protegidos",
+          detalle: "Acceso seguro",
+          badge: "Verificado",
+          ok: true,
+        },
+      ];
+
   const showToast = (message, type) => {
     setToast({ message, type });
+  };
+
+  const cambiarTipoAcceso = (tipo) => {
+    setTipoAcceso(tipo);
+    setFormError("");
+    setShowPassword(false);
   };
 
   const formik = useFormik({
@@ -78,6 +183,24 @@ export function Auth() {
         }
 
         const { usuario, rol } = res;
+        const rolNormalizado = String(rol || "").toLowerCase();
+
+        if (tipoAcceso === "paciente" && rolNormalizado !== "paciente") {
+          setFormError(
+            "Este acceso es para pacientes. Usá la pestaña Especialistas."
+          );
+          setIsLoading(false);
+          return;
+        }
+
+        if (tipoAcceso === "especialista" && rolNormalizado === "paciente") {
+          setFormError(
+            "Este acceso es para el equipo interno. Usá la pestaña Pacientes."
+          );
+          setIsLoading(false);
+          return;
+        }
+
         const user = { usuario, rol };
 
         localStorage.setItem("userLog", JSON.stringify(user));
@@ -130,7 +253,11 @@ export function Auth() {
       />
 
       <div className="auth-shell">
-        <aside className="auth-visual">
+        <aside
+          className={`auth-visual ${
+            esEspecialista ? "is-especialista" : "is-paciente"
+          }`}
+        >
           <div className="auth-visual-top">
             <button
               type="button"
@@ -144,18 +271,13 @@ export function Auth() {
               </span>
             </button>
             <span className="auth-pill">
-              <span className="auth-pill-dot" /> Portal médico
+              <span className="auth-pill-dot" /> {acceso.pill}
             </span>
           </div>
 
           <div className="auth-visual-copy">
-            <h1>
-              Tu salud, <em>clara</em> y cerca.
-            </h1>
-            <p>
-              Accedé a tus turnos, informes y datos de tu cuenta en un solo
-              lugar.
-            </p>
+            <h1>{acceso.visualTitle}</h1>
+            <p>{acceso.visualText}</p>
           </div>
 
           <div className="auth-visual-art">
@@ -167,7 +289,7 @@ export function Auth() {
                 <div className="auth-portal-brand">
                   <img src={logo} alt="" />
                   <span>
-                    <strong>Portal del paciente</strong>
+                    <strong>{acceso.portalBrand}</strong>
                     <small>DoctoraEcos</small>
                   </span>
                 </div>
@@ -177,49 +299,29 @@ export function Auth() {
               </div>
 
               <div className="auth-portal-welcome">
-                <span>Tu espacio de salud</span>
-                <strong>
-                  Todo lo que necesitás,
-                  <br />
-                  en un solo lugar.
-                </strong>
+                <span>
+                  {esEspecialista ? "Gestión del consultorio" : "Tu espacio de salud"}
+                </span>
+                <strong>{acceso.welcome}</strong>
               </div>
 
               <div className="auth-portal-list">
-                <div className="auth-portal-item">
-                  <span className="auth-portal-icon">
-                    <FaCalendarCheck />
-                  </span>
-                  <div className="auth-portal-info">
-                    <strong>Próximo turno</strong>
-                    <small>Ecografía abdominal</small>
+                {portalItems.map((item) => (
+                  <div className="auth-portal-item" key={item.titulo}>
+                    <span className="auth-portal-icon">{item.icon}</span>
+                    <div className="auth-portal-info">
+                      <strong>{item.titulo}</strong>
+                      <small>{item.detalle}</small>
+                    </div>
+                    <span
+                      className={`auth-portal-badge ${
+                        item.ok ? "auth-portal-badge--ok" : ""
+                      }`}
+                    >
+                      {item.ok && <FaCheckCircle />} {item.badge}
+                    </span>
                   </div>
-                  <span className="auth-portal-badge">Mañana · 09:00</span>
-                </div>
-
-                <div className="auth-portal-item">
-                  <span className="auth-portal-icon">
-                    <FaFileMedicalAlt />
-                  </span>
-                  <div className="auth-portal-info">
-                    <strong>Informes</strong>
-                    <small>Resultados digitales</small>
-                  </div>
-                  <span className="auth-portal-badge">2 disponibles</span>
-                </div>
-
-                <div className="auth-portal-item">
-                  <span className="auth-portal-icon">
-                    <FaShieldAlt />
-                  </span>
-                  <div className="auth-portal-info">
-                    <strong>Datos protegidos</strong>
-                    <small>Acceso seguro</small>
-                  </div>
-                  <span className="auth-portal-badge auth-portal-badge--ok">
-                    <FaCheckCircle /> Verificado
-                  </span>
-                </div>
+                ))}
               </div>
 
               <div className="auth-portal-foot">
@@ -241,8 +343,8 @@ export function Auth() {
               <span>diagnóstico por imagen</span>
             </div>
             <div>
-              <strong>La Viña</strong>
-              <span>Consultorio 102</span>
+              <strong>Centro Policlínico</strong>
+              <span>Torre C · Consultorio 102</span>
             </div>
           </div>
         </aside>
@@ -261,7 +363,11 @@ export function Auth() {
             </span>
           </div>
 
-          <div className="auth-form-wrap">
+          <div
+            className={`auth-form-wrap ${
+              esEspecialista ? "is-especialista" : "is-paciente"
+            }`}
+          >
             <button
               type="button"
               className="auth-mobile-brand"
@@ -274,12 +380,84 @@ export function Auth() {
               </span>
             </button>
 
+            <div
+              className="auth-access-tabs"
+              role="tablist"
+              aria-label="Tipo de acceso"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!esEspecialista}
+                className={`auth-access-tab is-paciente ${
+                  !esEspecialista ? "active" : ""
+                }`}
+                onClick={() => cambiarTipoAcceso("paciente")}
+              >
+                <span className="auth-access-tab-icon">
+                  <FaUser />
+                </span>
+                <span className="auth-access-tab-copy">
+                  <strong>Pacientes</strong>
+                  <small>Turnos e informes</small>
+                </span>
+                {!esEspecialista && (
+                  <FaCheckCircle className="auth-access-tab-check" />
+                )}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={esEspecialista}
+                className={`auth-access-tab is-especialista ${
+                  esEspecialista ? "active" : ""
+                }`}
+                onClick={() => cambiarTipoAcceso("especialista")}
+              >
+                <span className="auth-access-tab-icon">
+                  <FaUserMd />
+                </span>
+                <span className="auth-access-tab-copy">
+                  <strong>Especialistas</strong>
+                  <small>Equipo interno</small>
+                </span>
+                {esEspecialista && (
+                  <FaCheckCircle className="auth-access-tab-check" />
+                )}
+              </button>
+            </div>
+
+            <div
+              className={`auth-mode-banner ${
+                esEspecialista ? "is-especialista" : "is-paciente"
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              <span className="auth-mode-banner-icon">
+                {esEspecialista ? <FaUserMd /> : <FaUser />}
+              </span>
+              <div className="auth-mode-banner-copy">
+                <strong>
+                  {esEspecialista
+                    ? "Estás en el acceso de especialistas"
+                    : "Estás en el portal de pacientes"}
+                </strong>
+                <span>
+                  {esEspecialista
+                    ? "Administración, doctores y secretarías del consultorio."
+                    : "Ingresá con el usuario de tu cuenta de paciente."}
+                </span>
+              </div>
+              <span className="auth-mode-banner-tag">
+                {esEspecialista ? "Interno" : "Paciente"}
+              </span>
+            </div>
+
             <header className="auth-header">
-              <span className="auth-eyebrow">Bienvenido de nuevo</span>
-              <h2>Ingresá a tu cuenta</h2>
-              <p>
-                Gestioná tus turnos, informes y datos de forma simple y segura.
-              </p>
+              <span className="auth-eyebrow">{acceso.eyebrow}</span>
+              <h2>{acceso.title}</h2>
+              <p>{acceso.description}</p>
             </header>
 
             <form className="auth-form" onSubmit={formik.handleSubmit} noValidate>
@@ -379,7 +557,9 @@ export function Auth() {
 
               <button
                 type="submit"
-                className="auth-submit"
+                className={`auth-submit ${
+                  esEspecialista ? "is-especialista" : "is-paciente"
+                }`}
                 disabled={formik.isSubmitting || isLoading}
               >
                 {isLoading ? (
@@ -389,7 +569,7 @@ export function Auth() {
                   </>
                 ) : (
                   <>
-                    <span>Ingresar</span>
+                    <span>{acceso.submit}</span>
                     <FaArrowRight />
                   </>
                 )}

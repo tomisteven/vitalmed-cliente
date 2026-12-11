@@ -48,7 +48,7 @@ export default function LandingPage() {
         "paymentAccepted": "Efectivo, Pago Móvil",
         "address": {
             "@type": "PostalAddress",
-            "streetAddress": "Centro Policlínico Valencia (La Viña) Torre C, Piso 1, Consultorio 102",
+            "streetAddress": "Centro Policlínico Valencia (La Viña), Torre C, piso 1, consultorio 102",
             "addressLocality": "Valencia",
             "addressRegion": "Carabobo",
             "postalCode": "2001",
@@ -136,7 +136,7 @@ export default function LandingPage() {
                         <FaComment />
                     </a>
                     <a
-                        href="https://maps.app.goo.gl/6FtTK7Bwu9TYon369"
+                        href="https://maps.app.goo.gl/WaSnGcrVYh5soBLS7?g_st=iwb"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="social-icon location"
@@ -254,7 +254,7 @@ export default function LandingPage() {
                     <FaComment />
                 </a>
                 <a
-                    href="https://maps.app.goo.gl/6FtTK7Bwu9TYon369"
+                    href="https://maps.app.goo.gl/WaSnGcrVYh5soBLS7?g_st=iwb"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mobile-social-icon location"
@@ -266,8 +266,8 @@ export default function LandingPage() {
 
             {/* Contact Info for Local SEO */}
             <div style={{ display: 'none' }}>
-                <p>Ubicación: Centro Policlínico Valencia (Clínica la Viña) Torre C piso 1 consultorio 102.</p>
-                <p>Valencia, Carabobo, Venezuela.</p>
+                <p>Ubicación: Centro Policlínico Valencia (La Viña), Torre C, piso 1, consultorio 102.</p>
+                <p>Valencia 2001, Carabobo, Venezuela.</p>
                 <p>Avenida Carabobo, Urb La Viña.</p>
             </div>
         </div>

@@ -605,14 +605,6 @@
   text-align: center;
 }
 
-.np-section-head--light h2 {
-  color: #ffffff;
-}
-
-.np-section-head--light p {
-  color: rgba(255, 255, 255, 0.68);
-}
-
 .np-kicker {
   display: inline-block;
   margin-bottom: 0.8rem;
@@ -642,6 +634,15 @@
   color: var(--np-muted);
   font-size: 1rem;
   line-height: 1.7;
+}
+
+/* Texto claro sobre fondos oscuros */
+.np-section-head.np-section-head--light h2 {
+  color: #ffffff;
+}
+
+.np-section-head.np-section-head--light p {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 /* ===========================
@@ -852,9 +853,15 @@
 
 .np-about-inner {
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 4rem;
+  grid-template-columns: 1fr;
+  gap: 3rem;
   align-items: center;
+}
+
+.np-about-copy {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
 }
 
 .np-about-visual {

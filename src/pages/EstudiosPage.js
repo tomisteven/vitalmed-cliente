@@ -188,7 +188,7 @@ export default function EstudiosPage() {
             {/* Footer Info */}
             <footer className="estudios-footer">
                 <p>
-                    <strong>📍 Ubicación:</strong> Centro Policlínico Valencia (Clínica la Viña) Torre C piso 1 consultorio 102.
+                    <strong>📍 Ubicación:</strong> Centro Policlínico Valencia (La Viña), Torre C, piso 1, consultorio 102, Valencia 2001, Carabobo, Venezuela.
                 </p>
                 <p>
                     <strong>💳 Formas de pago:</strong> Divisa en efectivo o pago móvil al cambio BCV.
